@@ -1,19 +1,29 @@
-# 7G2 – Online-Update: Konten und Rechte
+# 7G2 FirmaDesk Ultra – Online-Erweiterung
 
-## Bestehendes Projekt aktualisieren
-Die fünf Rollen sind im vorhandenen Supabase-Projekt bereits eingerichtet. setup.sql NICHT erneut ausführen. Diese Datei ist nur für ein neues leeres Projekt bestimmt.
+## Aktualisierung des bestehenden Projekts
 
-1. Entpackte Ordner public/ und api/ sowie vercel.json in das vorhandene GitHub-Repository übernehmen (bestehende gleichnamige Dateien ersetzen). README.md optional übernehmen. Alte index.html im Stammverzeichnis entfernen, falls noch vorhanden. Kein Secret in GitHub hochladen.
-2. Vercel: Other, Root ./, Output public. SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY und SUPABASE_SECRET_KEY müssen im gewünschten Deployment-Environment bereits vorhanden sein. Production ist vorbereitet. Git-Commit löst ein neues Deployment aus.
-3. Einmalig das erste Konto in Supabase Authentication > Users > Add user mit einer eigenen echten E-Mail, einem neuen starken Passwort (mindestens 12 Zeichen) und bestätigter E-Mail erstellen. UUID dieses Kontos kopieren. Dann im SQL Editor ausführen (UUID ersetzen):
+Diese ZIP ist ein **Update** für die bestehende Online-Grundversion von 7G2, nicht für ein leeres Projekt. Bestehende Auth-Konten, Rollen, Bestellungen, Produkt-IDs, Preise und vier Designs werden nicht zurückgesetzt. Die neue Datenbankmigration ergänzt Felder und Tabellen. Sie enthält keine Zugangsdaten.
 
-```sql
-insert into public.basar_staff (id, username, role, permissions)
-values ('HIER-UUID-EINTRAGEN', 'safa', 'big_admin', array[]::text[]);
-```
+1. Basar kurz pausieren und eine Datenbanksicherung erstellen. Während der Migration keine Buchungen über die alte Website erfassen. Supabase: SQL Editor → New query → vollständigen Inhalt von `upgrade.sql` einfügen → Run. Bei Fehler nicht weiter deployen. Der Code ist transaktional und überwiegend wiederholbar; vorhandene bezahlte Bestellungen werden in den neuen Zahlungsdatensatz übernommen. Die alte Zahlungsart war nicht gespeichert: diese Einträge sind als historische Näherung im Bericht enthalten, nicht Teil einer Mitarbeiterschicht. Wareneinsatz für alte Bestellungen fehlt, wenn er ursprünglich nicht erfasst wurde.
+2. In GitHub die entpackten Ordner `public` und `api` sowie `vercel.json` übernehmen; bestehende gleichnamige Dateien ersetzen. Alte Stamm-index.html löschen, falls noch vorhanden. `upgrade.sql` und README sind optional im Repository. Keine lokale Ultra-Version veröffentlichen. Commit löst Vercel-Deployment aus.
+3. Vercel: Other, Root ./, Output public. Kein Build-/Install-Befehl. Die drei bereits eingerichteten Umgebungsvariablen `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` müssen für das jeweilige Deployment gesetzt sein. Secret niemals im Frontend oder GitHub. Bei Preview-Tests braucht auch Preview die sichere Konfiguration.
+4. Mit dem vorhandenen Benutzernamen `safa` und dem bereits festgelegten Passwort anmelden. Es wird kein neues Passwort gesetzt. Konten & Rechte: neue Konten mit Benutzernamen und mindestens 12 Zeichen Passwort anlegen. Intern verwendet Supabase eine automatisch generierte technische Adresse unter example.com; keine E-Mail-Eingabe und keine E-Mail-Bestätigung durch den Benutzer. Das bestehende Konto kann weiterhin per bisheriger Adresse angemeldet werden, falls nötig. Big Admin ist geschützt. Admins mit Kontenrecht dürfen nur niedrigere Rollen und eigene Rechte vergeben. Ein Kassenkonto mit `pos` kann eigene Schichten öffnen/schließen; zusätzliche Rechte separat vergeben.
+5. Mit Testdaten testen (siehe unten). Bestellannahme danach unter Verwaltung wieder freischalten. Der Testmodus erzeugt keine echten Zahlungen und verändert keinen Lagerbestand, verbraucht aber Bestellnummern. Kartenzahlungen und Rückerstattungen werden nur erfasst, kein Zahlungsdienstleister angeschlossen.
 
-4. Website öffnen, Team-Login, Benutzername safa oder E-Mail und das neue Passwort. Unter Konten & Rechte weitere Konten (Kunde, Schüler/Mitarbeiter, Lehrer, Admin) anlegen, Rechte wählen, Konten sperren oder Passwörter ändern. Big Admin ist vor Änderungen durch andere Konten geschützt; zusätzliche Big Admins werden nicht über die Website erstellt. Normale Admins brauchen das Recht Konten/Rechte und dürfen nur niedrigere Rollen und eigene freigegebene Rechte vergeben. Kunden haben keine Verwaltungsrechte. Die sechs Rechte entsprechen den tatsächlich implementierten Online-Modulen.
-5. Erst nach Tests mit fiktiven Daten die Bestellpause unter Verwaltung aufheben. Anmeldung, Kontenerstellung, verbotene API-Aktionen, Bestellungen, Zahlung und Status auf zwei Geräten prüfen. Nicht für echte Kundendaten freigeben, solange Sicherheits- und Lasttests (u.a. Rate-Limiting, Löschkonzept) fehlen.
+## Prüfliste vor Freigabe
+- Kunden sehen nur Startseite, Menü, Warenkorb, Bestellstatus und Login; Mitarbeiter mit ausschließlich Kassenrecht sehen Kasse und Abmelden.
+- Login bestehender Big Admin, neues Mitarbeiterkonto ohne Mail, Rechtewechsel, Sperren/Abmelden und direkte API-Aktion mit verbotenem Recht prüfen.
+- Kasse öffnen, POS-Bon erstellen, Rabatt und Trinkgeld, Teilbeträge, Rückgeld, Bar/Karte, Rückerstattung, Kassenabschluss. Auf zwei Geräten dieselbe Bestellung öffnen; keine doppelte Zahlung.
+- Online-Bestellung und Abholstatus auf zweitem Gerät, Wartezeit, Pause, Notfallstopp, Lager 1 → 0, Testmodus, Berichte, Produktbild, Dokumentdruck, Bon-PNG, Menütafel und QR prüfen.
+- Keine realen Kundendaten verwenden, bis Live-Funktions-, Datenschutz-, Last- und Sicherheitsprüfung erfolgt sind. Namen nur soweit notwendig erfassen. Login- und Bestell-Ratelimits auf Hosting-Ebene einrichten. API prüft Berechtigungen bei jeder Aktion, aber vollständige Penetrationstests fehlen. PIN-Sperre ist nur eine lokale Sichtschutzfunktion, kein zusätzlicher serverseitiger Auth-Faktor.
 
-## Umfang und Grenzen
-Online-Grundversion: vier Designs, Speisekarte, Warenkorb, Bestellnummern, Status, Abholmonitor für berechtigte Mitarbeiter, Kasse, Tagesumsatz, Produkte, Pause, Wartezeit, Konto- und Rechteverwaltung. Keine vollständige Ultra-Migration (Rechnungen, Lager, Rabatte etc. fehlen online). Alte PINs nicht verwenden. Die Zahlung wird nur erfasst. Kontoerstellung erfordert eine E-Mail und ein Passwort. Der erste Big Admin muss einmalig manuell eingerichtet werden. Keine automatische Einrichtung des ersten Admins, kein öffentliches Bootstrap-Endpunkt. JavaScript-Syntax geprüft; nicht im Live-System getestet oder veröffentlicht.
+## Umfang / Grenzen
+- Gemeinsame Daten über Supabase mit Polling alle 5 Sekunden, kein Websocket-Realtime. Benachrichtigungston nach Aktivierung durch Nutzer. Vollbild abhängig vom Browser (iOS kann eingeschränkt sein).
+- Rabatt in Euro oder Prozent und Trinkgeld vor erster Zahlung; Zahlungen in Teilbeträgen, Rückerstattung nach Zahlungsart. Kassenbons/Angebote/Rechnungen sind einfache interne Vorlagen; Druck/PDF über Browser, PNG per Canvas. Keine rechtskonforme Fiskalkasse/TSE oder garantierte steuerrechtliche Rechnungsvorlage.
+- Tagesberichte zeigen Nettozahlungseingänge und geschätzten Wareneinsatz bezahlter Bons, nicht periodengerechte Buchhaltung. Lineare Prognose auf 8 Stunden ist eine grobe Schätzung. Kein automatischer PDF-Versand.
+- Tages-Snapshot bei berechtigter Anmeldung, wenn aktiviert, plus manueller JSON-Export; kein unbeaufsichtigter Cron-Backup und keine automatische Wiederherstellung. Export enthält interne Daten und muss geschützt aufbewahrt werden. Auth-Passwörter werden nicht exportiert.
+- Produktbilder werden im Browser verkleinert; Zutaten/Allergene/Einkaufskosten selbst korrekt hinterlegen. QR verweist auf bestehende Domain. Countdown verwendet Gerätezeit. Musik ist eine einfache synthetische gemeinfreie Melodie. Kein frei hochladbares Hintergrundbild, nur Farbwahl und vier bestehende Bilddesigns. Wartezeit manuell einstellbar. Storno mit vorhandenen Zahlungseinträgen wird derzeit blockiert; Rückerstattung separat möglich. Storno gibt Lagerbestand derzeit nicht automatisch frei. Gewinnverwaltung ist manueller Bestand, keine zufällige Ziehung.
+- Keine Live-Installation in Supabase/Vercel durch dieses ZIP. Prüfen vor Veröffentlichung.
+
+## Teststand dieses ZIP
+Node.js-Syntaxprüfung für API und beide Browser-Skripte erfolgreich. Chromium-Smoke-Test mit simulierten API-Antworten erfolgreich: Big-Admin-Login, Dashboard, Kassenbon erstellen und Zahlung auslösen, Navigation aller Verwaltungsbereiche sowie isolierter Mitarbeiter-Kassenmodus (nur Kasse/Abmelden). Die Migration wurde nicht auf der Live-Datenbank ausgeführt; SQL, Auth, echte Zahlungseinträge, Geräte-Synchronisierung und Sicherheit müssen im Zielprojekt geprüft werden. Keine Produktivfreigabe durch diesen Test.
