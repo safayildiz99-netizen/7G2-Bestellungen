@@ -1,3 +1,6 @@
+## Änderungsupdate
+Öffentliche Bestell- und Abhol-QR-Codes sowie das Glücksrad entfernt. Abholung weiterhin über die normale Bestellverwaltung. QR-Code ausschließlich bei optionaler 2FA-Einrichtung. Keine Datenbankmigration nötig. Die alte Datei `public/qr.png` im GitHub-Repository löschen.
+
 # 7G2 FirmaDesk Ultra – Advanced Online
 
 Update for the existing GitHub/Vercel project `7g2bestellen` and existing Supabase database. The source of the preceding Ultra ZIP, four banner designs, product images, API, POS, reports and existing roles are retained and extended. No API keys, passwords or database dumps are included.
@@ -27,7 +30,6 @@ Update for the existing GitHub/Vercel project `7g2bestellen` and existing Supaba
 | Virtuelle Kassenlade | Simulated opening and audit entry, no hardware |
 | Kundenanzeige | Second browser window on the same origin/device via BroadcastChannel; no second-device remote mirroring |
 | Bestellnummer vorlesen | Optional browser speech on newly ready order |
-| QR-Abholung | Locally generated private tracking QR, scanned by keyboard-input scanner or pasted code; requires authorized employee, paid and ready order; no camera integration |
 | Schichtplanung | Teacher/admin schedule assignment |
 | Arbeitszeiten | Start/stop records with one open timer per account |
 | Aufgaben | Assignment and completion |
@@ -47,7 +49,6 @@ Update for the existing GitHub/Vercel project `7g2bestellen` and existing Supaba
 | Vorbestellung mit Abholzeit | Optional requested pickup time within 24 hours; no reservation capacity guarantee |
 | Bestseller | Product flag and public badge |
 | Kombinationsangebote | Bundled products at current individual prices; fixed-price discounted bundles NOT implemented |
-| Glücksrad | Free random greeting, no money, prize allocation or paid participation |
 | Kundenfeedback | One rating/comment per order with private ticket token |
 | Restbestände live | Exact finite stock, menu polling; existing stock logic |
 | DE / EN | Partial public UI translation and separate welcome text; products, sauces, all status texts and internal UI are not fully translated |
@@ -63,9 +64,9 @@ Update for the existing GitHub/Vercel project `7g2bestellen` and existing Supaba
 
 ## Tests performed
 - Node syntax checks: API, browser JS and inline HTML scripts.
-- `node --test tests/api.test.cjs`: 9 simulated API tests passed (guest and cashier restrictions, team data ownership, atomic merge call, MFA gate, login limiter, stock field, QR pickup permissions, preorder RPC).
-- QR matrix generation tested with a mocked canvas. Real QR scan not tested.
+- `node --test tests/api.test.cjs`: 9 simulated API tests passed (guest and cashier restrictions, team data ownership, atomic merge call, MFA gate, login limiter, stock field, removed QR endpoint, preorder RPC).
+- Authenticator QR generation was tested with a mocked canvas in the previous release; actual MFA enrollment still requires testing.
 - Live Supabase: migration successful, table counts/permissions verified, snapshot executed, cron job active. No live test orders, payments or MFA enrollments created.
 - Browser smoke test could not run because Chromium blocked navigation (`ERR_BLOCKED_BY_ADMINISTRATOR`). No end-to-end UI test or production deployment performed. Existing Supabase warnings remain (public execution of pre-existing auto-RLS function, leaked password protection). The new private tables deliberately have no client policies because all access is via the server API.
 
-Before the actual event: verify existing admin login, user creation and permission changes, only-cashier view, online order and payment on two devices, refunds, shift close, server logs, pickup QR, product stock and backup recovery. Use test mode and synthetic names; no actual pupil/customer data during testing. The system is a school-event application, not a certified fiscal POS or payroll system. Do not treat this as an assurance of compliance or full production security.
+Before the actual event: verify existing admin login, user creation and permission changes, only-cashier view, online order and payment on two devices, refunds, shift close, server logs, manual pickup, product stock and backup recovery. Use test mode and synthetic names; no actual pupil/customer data during testing. The system is a school-event application, not a certified fiscal POS or payroll system. Do not treat this as an assurance of compliance or full production security.

@@ -14,7 +14,7 @@ Diese ZIP ist ein **Update** für die bestehende Online-Grundversion von 7G2, ni
 - Kunden sehen nur Startseite, Menü, Warenkorb, Bestellstatus und Login; Mitarbeiter mit ausschließlich Kassenrecht sehen Kasse und Abmelden.
 - Login bestehender Big Admin, neues Mitarbeiterkonto ohne Mail, Rechtewechsel, Sperren/Abmelden und direkte API-Aktion mit verbotenem Recht prüfen.
 - Kasse öffnen, POS-Bon erstellen, Rabatt und Trinkgeld, Teilbeträge, Rückgeld, Bar/Karte, Rückerstattung, Kassenabschluss. Auf zwei Geräten dieselbe Bestellung öffnen; keine doppelte Zahlung.
-- Online-Bestellung und Abholstatus auf zweitem Gerät, Wartezeit, Pause, Notfallstopp, Lager 1 → 0, Testmodus, Berichte, Produktbild, Dokumentdruck, Bon-PNG, Menütafel und QR prüfen.
+- Online-Bestellung und Abholstatus auf zweitem Gerät, Wartezeit, Pause, Notfallstopp, Lager 1 → 0, Testmodus, Berichte, Produktbild, Dokumentdruck, Bon-PNG, Menütafel prüfen.
 - Keine realen Kundendaten verwenden, bis Live-Funktions-, Datenschutz-, Last- und Sicherheitsprüfung erfolgt sind. Namen nur soweit notwendig erfassen. Login- und Bestell-Ratelimits auf Hosting-Ebene einrichten. API prüft Berechtigungen bei jeder Aktion, aber vollständige Penetrationstests fehlen. PIN-Sperre ist nur eine lokale Sichtschutzfunktion, kein zusätzlicher serverseitiger Auth-Faktor.
 
 ## Umfang / Grenzen
@@ -22,7 +22,7 @@ Diese ZIP ist ein **Update** für die bestehende Online-Grundversion von 7G2, ni
 - Rabatt in Euro oder Prozent und Trinkgeld vor erster Zahlung; Zahlungen in Teilbeträgen, Rückerstattung nach Zahlungsart. Kassenbons/Angebote/Rechnungen sind einfache interne Vorlagen; Druck/PDF über Browser, PNG per Canvas. Keine rechtskonforme Fiskalkasse/TSE oder garantierte steuerrechtliche Rechnungsvorlage.
 - Tagesberichte zeigen Nettozahlungseingänge und geschätzten Wareneinsatz bezahlter Bons, nicht periodengerechte Buchhaltung. Lineare Prognose auf 8 Stunden ist eine grobe Schätzung. Kein automatischer PDF-Versand.
 - Tages-Snapshot bei berechtigter Anmeldung, wenn aktiviert, plus manueller JSON-Export; kein unbeaufsichtigter Cron-Backup und keine automatische Wiederherstellung. Export enthält interne Daten und muss geschützt aufbewahrt werden. Auth-Passwörter werden nicht exportiert.
-- Produktbilder werden im Browser verkleinert; Zutaten/Allergene/Einkaufskosten selbst korrekt hinterlegen. QR verweist auf bestehende Domain. Countdown verwendet Gerätezeit. Musik ist eine einfache synthetische gemeinfreie Melodie. Kein frei hochladbares Hintergrundbild, nur Farbwahl und vier bestehende Bilddesigns. Wartezeit manuell einstellbar. Storno mit vorhandenen Zahlungseinträgen wird derzeit blockiert; Rückerstattung separat möglich. Storno gibt Lagerbestand derzeit nicht automatisch frei. Gewinnverwaltung ist manueller Bestand, keine zufällige Ziehung.
+- Produktbilder werden im Browser verkleinert; Zutaten/Allergene/Einkaufskosten selbst korrekt hinterlegen. Countdown verwendet Gerätezeit. Musik ist eine einfache synthetische gemeinfreie Melodie. Kein frei hochladbares Hintergrundbild, nur Farbwahl und vier bestehende Bilddesigns. Wartezeit manuell einstellbar. Storno mit vorhandenen Zahlungseinträgen wird derzeit blockiert; Rückerstattung separat möglich. Storno gibt Lagerbestand derzeit nicht automatisch frei. Gewinnverwaltung ist manueller Bestand, keine zufällige Ziehung.
 - Keine Live-Installation in Supabase/Vercel durch dieses ZIP. Prüfen vor Veröffentlichung.
 
 ## Teststand dieses ZIP
