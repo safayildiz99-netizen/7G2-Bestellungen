@@ -1,29 +1,71 @@
-# 7G2 FirmaDesk Ultra – Online-Erweiterung
+# 7G2 FirmaDesk Ultra – Advanced Online
 
-## Aktualisierung des bestehenden Projekts
+Update for the existing GitHub/Vercel project `7g2bestellen` and existing Supabase database. The source of the preceding Ultra ZIP, four banner designs, product images, API, POS, reports and existing roles are retained and extended. No API keys, passwords or database dumps are included.
 
-Diese ZIP ist ein **Update** für die bestehende Online-Grundversion von 7G2, nicht für ein leeres Projekt. Bestehende Auth-Konten, Rollen, Bestellungen, Produkt-IDs, Preise und vier Designs werden nicht zurückgesetzt. Die neue Datenbankmigration ergänzt Felder und Tabellen. Sie enthält keine Zugangsdaten.
+## Installation (existing 7G2 project)
 
-1. Basar kurz pausieren und eine Datenbanksicherung erstellen. Während der Migration keine Buchungen über die alte Website erfassen. Supabase: SQL Editor → New query → vollständigen Inhalt von `upgrade.sql` einfügen → Run. Bei Fehler nicht weiter deployen. Der Code ist transaktional und überwiegend wiederholbar; vorhandene bezahlte Bestellungen werden in den neuen Zahlungsdatensatz übernommen. Die alte Zahlungsart war nicht gespeichert: diese Einträge sind als historische Näherung im Bericht enthalten, nicht Teil einer Mitarbeiterschicht. Wareneinsatz für alte Bestellungen fehlt, wenn er ursprünglich nicht erfasst wurde.
-2. In GitHub die entpackten Ordner `public` und `api` sowie `vercel.json` übernehmen; bestehende gleichnamige Dateien ersetzen. Alte Stamm-index.html löschen, falls noch vorhanden. `upgrade.sql` und README sind optional im Repository. Keine lokale Ultra-Version veröffentlichen. Commit löst Vercel-Deployment aus.
-3. Vercel: Other, Root ./, Output public. Kein Build-/Install-Befehl. Die drei bereits eingerichteten Umgebungsvariablen `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` müssen für das jeweilige Deployment gesetzt sein. Secret niemals im Frontend oder GitHub. Bei Preview-Tests braucht auch Preview die sichere Konfiguration.
-4. Mit dem vorhandenen Benutzernamen `safa` und dem bereits festgelegten Passwort anmelden. Es wird kein neues Passwort gesetzt. Konten & Rechte: neue Konten mit Benutzernamen und mindestens 12 Zeichen Passwort anlegen. Intern verwendet Supabase eine automatisch generierte technische Adresse unter example.com; keine E-Mail-Eingabe und keine E-Mail-Bestätigung durch den Benutzer. Das bestehende Konto kann weiterhin per bisheriger Adresse angemeldet werden, falls nötig. Big Admin ist geschützt. Admins mit Kontenrecht dürfen nur niedrigere Rollen und eigene Rechte vergeben. Ein Kassenkonto mit `pos` kann eigene Schichten öffnen/schließen; zusätzliche Rechte separat vergeben.
-5. Mit Testdaten testen (siehe unten). Bestellannahme danach unter Verwaltung wieder freischalten. Der Testmodus erzeugt keine echten Zahlungen und verändert keinen Lagerbestand, verbraucht aber Bestellnummern. Kartenzahlungen und Rückerstattungen werden nur erfasst, kein Zahlungsdienstleister angeschlossen.
+**The database extensions have already been applied to the live Supabase project on 2 December 2026.** The 13 application tables have RLS enabled, the public role cannot read the team records or call the merge RPC, and the service role can call the new order RPC. Three staff profiles, one order, six products and one snapshot were present after the migration. The existing settings, product prices and order data were not reset. No new user password was set. Do not execute SQL again unnecessarily.
 
-## Prüfliste vor Freigabe
-- Kunden sehen nur Startseite, Menü, Warenkorb, Bestellstatus und Login; Mitarbeiter mit ausschließlich Kassenrecht sehen Kasse und Abmelden.
-- Login bestehender Big Admin, neues Mitarbeiterkonto ohne Mail, Rechtewechsel, Sperren/Abmelden und direkte API-Aktion mit verbotenem Recht prüfen.
-- Kasse öffnen, POS-Bon erstellen, Rabatt und Trinkgeld, Teilbeträge, Rückgeld, Bar/Karte, Rückerstattung, Kassenabschluss. Auf zwei Geräten dieselbe Bestellung öffnen; keine doppelte Zahlung.
-- Online-Bestellung und Abholstatus auf zweitem Gerät, Wartezeit, Pause, Notfallstopp, Lager 1 → 0, Testmodus, Berichte, Produktbild, Dokumentdruck, Bon-PNG, Menütafel und QR prüfen.
-- Keine realen Kundendaten verwenden, bis Live-Funktions-, Datenschutz-, Last- und Sicherheitsprüfung erfolgt sind. Namen nur soweit notwendig erfassen. Login- und Bestell-Ratelimits auf Hosting-Ebene einrichten. API prüft Berechtigungen bei jeder Aktion, aber vollständige Penetrationstests fehlen. PIN-Sperre ist nur eine lokale Sichtschutzfunktion, kein zusätzlicher serverseitiger Auth-Faktor.
+1. Download and unpack this ZIP. In the existing GitHub repository, replace the `api` and `public` files with the same folder structure. Keep the four images `banner0.webp`–`banner3.webp` and product images. Include `vercel.json`. Do not upload `.env` files or secret keys.
+2. Commit changes on a separate test branch first. Vercel should build a protected Preview. Set the already existing Supabase variables for the intended environment; never expose `SUPABASE_SECRET_KEY` in public assets. Preview currently needs its own protected environment configuration. A separate Supabase test database is recommended before running actual write tests. The production database is already migrated, but the live Vercel code has **not** been updated by this delivery.
+3. Vercel: framework Other, root `./`, output `public`, no build or install command. Test the preview before promoting/committing to main. Do not replace the site with the old offline single-file edition.
+4. Log in using existing username and password. The new menus are **Team & Schichten**, **Erweiterte Verwaltung**, **Systemdiagnose**, and personal view settings. Big Admin has access; new employee rights are individually assignable, not automatically granted to existing employees. Select rights in Konten & Rechte. A cashier-only account still cannot access team management, diagnostics or administrative actions without permission.
+5. Do not enable 2FA on the only administrator until you have tested enrollment, login and recovery with a test account and secured access to the Supabase dashboard. The implementation uses native Supabase TOTP and the verified JWT AAL claim; setup is optional. No user has been enrolled by the update. A 15-minute inactivity timeout is enforced in the website client; server sessions still follow Supabase token expiry and revocation. No four-digit public login/password should be used.
 
-## Umfang / Grenzen
-- Gemeinsame Daten über Supabase mit Polling alle 5 Sekunden, kein Websocket-Realtime. Benachrichtigungston nach Aktivierung durch Nutzer. Vollbild abhängig vom Browser (iOS kann eingeschränkt sein).
-- Rabatt in Euro oder Prozent und Trinkgeld vor erster Zahlung; Zahlungen in Teilbeträgen, Rückerstattung nach Zahlungsart. Kassenbons/Angebote/Rechnungen sind einfache interne Vorlagen; Druck/PDF über Browser, PNG per Canvas. Keine rechtskonforme Fiskalkasse/TSE oder garantierte steuerrechtliche Rechnungsvorlage.
-- Tagesberichte zeigen Nettozahlungseingänge und geschätzten Wareneinsatz bezahlter Bons, nicht periodengerechte Buchhaltung. Lineare Prognose auf 8 Stunden ist eine grobe Schätzung. Kein automatischer PDF-Versand.
-- Tages-Snapshot bei berechtigter Anmeldung, wenn aktiviert, plus manueller JSON-Export; kein unbeaufsichtigter Cron-Backup und keine automatische Wiederherstellung. Export enthält interne Daten und muss geschützt aufbewahrt werden. Auth-Passwörter werden nicht exportiert.
-- Produktbilder werden im Browser verkleinert; Zutaten/Allergene/Einkaufskosten selbst korrekt hinterlegen. QR verweist auf bestehende Domain. Countdown verwendet Gerätezeit. Musik ist eine einfache synthetische gemeinfreie Melodie. Kein frei hochladbares Hintergrundbild, nur Farbwahl und vier bestehende Bilddesigns. Wartezeit manuell einstellbar. Storno mit vorhandenen Zahlungseinträgen wird derzeit blockiert; Rückerstattung separat möglich. Storno gibt Lagerbestand derzeit nicht automatisch frei. Gewinnverwaltung ist manueller Bestand, keine zufällige Ziehung.
-- Keine Live-Installation in Supabase/Vercel durch dieses ZIP. Prüfen vor Veröffentlichung.
+## Database files
+- `advance.sql`: additive Advanced schema and routines (already applied in production). Contains staff UI settings, MFA flag, bestseller marker, pickup time, merged and archived order flags, protected team records, login attempt counter, merge and preorder RPCs, and unique indexes. All new tables are private to the server role, with RLS enabled; application permissions are checked in the API.
+- `backup-cron.sql`: creates the daily Supabase pg_cron job at 02:00 UTC and snapshot function (already installed). The first snapshot was executed successfully. The snapshot is within the same database, not an external disaster recovery backup. It contains internal application data, not Auth passwords. Keep an encrypted, separate external backup and define retention with the school. The job has not yet been observed running on its future schedule. Existing daily snapshot rows are not overwritten.
+- `upgrade.sql`: preceding Ultra migration, retained for reference and corrected for the earlier PostgreSQL keyword issue. Do not run on the already upgraded production DB.
 
-## Teststand dieses ZIP
-Node.js-Syntaxprüfung für API und beide Browser-Skripte erfolgreich. Chromium-Smoke-Test mit simulierten API-Antworten erfolgreich: Big-Admin-Login, Dashboard, Kassenbon erstellen und Zahlung auslösen, Navigation aller Verwaltungsbereiche sowie isolierter Mitarbeiter-Kassenmodus (nur Kasse/Abmelden). Die Migration wurde nicht auf der Live-Datenbank ausgeführt; SQL, Auth, echte Zahlungseinträge, Geräte-Synchronisierung und Sicherheit müssen im Zielprojekt geprüft werden. Keine Produktivfreigabe durch diesen Test.
+## Feature map and limitations
+| Requested feature | Implementation |
+| --- | --- |
+| Schnellverkauf ohne Name | Existing optional POS name, server fallback Vor Ort |
+| 5 / 10 / 20 / 50 € | Quick tender buttons, change calculation |
+| Produktkombinationen & Menüs | Saved bundles of existing products; sauces selected at add time |
+| Bestellungen zusammenführen | Atomic RPC for two new, unpaid orders without discounts/tips or pickup time; old number retained as canceled/merged |
+| Virtuelle Kassenlade | Simulated opening and audit entry, no hardware |
+| Kundenanzeige | Second browser window on the same origin/device via BroadcastChannel; no second-device remote mirroring |
+| Bestellnummer vorlesen | Optional browser speech on newly ready order |
+| QR-Abholung | Locally generated private tracking QR, scanned by keyboard-input scanner or pasted code; requires authorized employee, paid and ready order; no camera integration |
+| Schichtplanung | Teacher/admin schedule assignment |
+| Arbeitszeiten | Start/stop records with one open timer per account |
+| Aufgaben | Assignment and completion |
+| Team-Chat | Authorized team messages with 8-second polling |
+| Lehrer-Kontrollbereich | Permission-filtered overview and team management |
+| Individuelle Startseite | Per-user permitted page stored on server |
+| Mitarbeiter-PIN-Wechsel | Existing local PIN lock retained, account switching uses full logout/login; dedicated secure PIN-only switching NOT implemented |
+| Rechtevorlagen | Save and apply template; backend filters allowed permissions |
+| Kundensicht | Real public view in separate window, without the team token |
+| Mitarbeitersicht | Read-only permission/menu preview for selected account, not impersonation |
+| Änderungsverlauf | Before/after snapshots for product, settings and role changes made through this API; not a comprehensive immutable DB audit |
+| Gelöschte Produkte wiederherstellen | Reactivate deactivated products only; physically deleted rows are not reconstructed |
+| Menüreihenfolge | Per-account menu arrangement |
+| Bestellnummern zurücksetzen | Existing collision-safe next-number setting only above highest existing order; does not reuse historical numbers |
+| Testbestellungen gesammelt löschen | Archived/hidden, not physically deleted; preserves audit trail and financial references |
+| Zentrale Einstellungen | Existing admin plus extension management pages |
+| Vorbestellung mit Abholzeit | Optional requested pickup time within 24 hours; no reservation capacity guarantee |
+| Bestseller | Product flag and public badge |
+| Kombinationsangebote | Bundled products at current individual prices; fixed-price discounted bundles NOT implemented |
+| Glücksrad | Free random greeting, no money, prize allocation or paid participation |
+| Kundenfeedback | One rating/comment per order with private ticket token |
+| Restbestände live | Exact finite stock, menu polling; existing stock logic |
+| DE / EN | Partial public UI translation and separate welcome text; products, sauces, all status texts and internal UI are not fully translated |
+| Willkommensnachrichten | Editable German and English messages |
+| Offline-Kasse | Local non-financial draft storage and manual reconnection/review using the same request ID; no offline payment booking or automatic full sync |
+| Internetanzeige | Browser connectivity and successful API call indicator, not a continuous guaranteed internet test |
+| Automatische Datensicherung | Scheduled server-side daily in-database snapshot, no external backup/automatic restore |
+| Zwei-Faktor-Anmeldung | Optional native Auth TOTP enrollment and server AAL check in code; actual enrollment/recovery not live tested |
+| Loginversuche | Database counter: up to 12 requests per account/name in 10 minutes, plus existing Auth limits; hosting-level/IP limits still advisable |
+| Inaktivität | Client-side automatic logout after 15 min; no separate server-side inactivity clock |
+| Systemdiagnose | Authenticated API/database read checks, not full uptime/security monitoring |
+| Geschützter Testbereich | Existing test flag and separate entry into test POS; independent staging DB and protected Vercel Preview must still be configured |
+
+## Tests performed
+- Node syntax checks: API, browser JS and inline HTML scripts.
+- `node --test tests/api.test.cjs`: 9 simulated API tests passed (guest and cashier restrictions, team data ownership, atomic merge call, MFA gate, login limiter, stock field, QR pickup permissions, preorder RPC).
+- QR matrix generation tested with a mocked canvas. Real QR scan not tested.
+- Live Supabase: migration successful, table counts/permissions verified, snapshot executed, cron job active. No live test orders, payments or MFA enrollments created.
+- Browser smoke test could not run because Chromium blocked navigation (`ERR_BLOCKED_BY_ADMINISTRATOR`). No end-to-end UI test or production deployment performed. Existing Supabase warnings remain (public execution of pre-existing auto-RLS function, leaked password protection). The new private tables deliberately have no client policies because all access is via the server API.
+
+Before the actual event: verify existing admin login, user creation and permission changes, only-cashier view, online order and payment on two devices, refunds, shift close, server logs, pickup QR, product stock and backup recovery. Use test mode and synthetic names; no actual pupil/customer data during testing. The system is a school-event application, not a certified fiscal POS or payroll system. Do not treat this as an assurance of compliance or full production security.

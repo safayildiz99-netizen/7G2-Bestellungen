@@ -18,15 +18,15 @@ insert into public.basar_payments(order_no,amount,method,staff,created,test,requ
 select no,total,'cash',coalesce(operator,'00000000-0000-0000-0000-000000000000'::uuid),coalesce(paid_at,created),false,gen_random_uuid() from public.basar_orders o where paid and total>0 and not exists(select 1 from public.basar_payments p where p.order_no=o.no);
 -- Historical payment method is unknown; historical cash entries are excluded from shift calculations by the zero staff ID.
 create or replace function public.basar_create_v2(p_name text,p_items jsonb,p_staff uuid,p_test boolean,p_request uuid) returns jsonb language plpgsql security invoker set search_path='' as $$
-declare x jsonb; p public.basar_products%rowtype; q integer; s text; total_c integer:=0; units integer:=0; result_items jsonb:='[]'; o public.basar_orders%rowtype; cfg jsonb; paused_flag boolean; localtime text;
+declare x jsonb; p public.basar_products%rowtype; q integer; s text; total_c integer:=0; units integer:=0; result_items jsonb:='[]'; o public.basar_orders%rowtype; cfg jsonb; paused_flag boolean; v_local_time text;
 begin
 perform pg_advisory_xact_lock(752671);
 select * into o from public.basar_orders where tracking=p_request;
 if found then return jsonb_build_object('no',o.no,'tracking',o.tracking,'total',o.total); end if;
 select paused,config into paused_flag,cfg from public.basar_settings where id=1;
 if coalesce((cfg->>'emergency')::boolean,false) then raise exception 'Notfallstopp aktiv'; end if;
-localtime:=to_char(now() at time zone 'Europe/Berlin','HH24:MI');
-if p_staff is null and (paused_flag or coalesce((cfg->>'maintenance')::boolean,false) or coalesce((cfg->>'closed')::boolean,false) or (coalesce((cfg->>'hoursEnabled')::boolean,false) and not(localtime>=coalesce(cfg->>'open','00:00') and localtime<coalesce(cfg->>'close','23:59')))) then raise exception 'Bestellannahme geschlossen'; end if;
+v_local_time:=to_char(now() at time zone 'Europe/Berlin','HH24:MI');
+if p_staff is null and (paused_flag or coalesce((cfg->>'maintenance')::boolean,false) or coalesce((cfg->>'closed')::boolean,false) or (coalesce((cfg->>'hoursEnabled')::boolean,false) and not(v_local_time>=coalesce(cfg->>'open','00:00') and v_local_time<coalesce(cfg->>'close','23:59')))) then raise exception 'Bestellannahme geschlossen'; end if;
 if p_name is null or length(trim(p_name)) not between 1 and 60 or jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) not between 1 and 50 then raise exception 'Ungültige Bestellung'; end if;
 for x in select value from jsonb_array_elements(p_items) loop
 q:=(x->>'qty')::integer; s:=coalesce(x->>'sauce','');
