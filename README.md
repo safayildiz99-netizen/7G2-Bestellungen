@@ -1,3 +1,25 @@
+# V5 – 7G2 Logo und separater Abholmonitor
+
+Dieses Paket basiert auf V4. Keine SQL-Migration, keine neuen Schlüssel, keine Änderungen an bestehenden Daten. Die vier bisherigen Banner bleiben erhalten. Das neue Logo befindet sich in `public/7g2-logo.webp` (WebP mit Transparenz). 
+
+## Abholmonitor teilen
+1. Mit einem berechtigten Teamkonto anmelden (Recht `monitor` oder `orders`, Big Admin automatisch).
+2. In der Navigation **Abholanzeige öffnen** (alternativ Abholmonitor → Abholmonitor in eigenem Fenster öffnen) klicken. Pop-ups ggf. erlauben.
+3. Das Fenster im Präsentationsprogramm als Fenster oder Browser-Tab auswählen, nicht den gesamten Bildschirm. Optional auf Vollbild klicken, sofern vom Browser unterstützt.
+4. Hauptfenster geöffnet und angemeldet lassen. Nur Bestellnummern mit Status Neu/In Vorbereitung bzw. Abholbereit werden angezeigt; abgeholte, stornierte, archivierte und Testbestellungen ausgeschlossen. Abholmonitor kann keine Daten verändern. Keine Zugangstokens werden zwischen Fenstern übertragen. Die Hauptseite fragt alle drei Sekunden die bestehende authentifizierte Monitor-API ab. Browser können Hintergrund-Timer verzögern. Bei Verbindungsfehlern werden Nummern ausgeblendet, ebenso bei Abmeldung oder nach 15 Sekunden ohne Aktualisierung. Bei automatischer Abmeldung nach 15 Minuten Inaktivität endet die Anzeige; erneut anmelden und Anzeige öffnen.
+
+## Stabilität und Tests
+Vorübergehende Serverfehler bei der Sitzungsprüfung führen nicht mehr automatisch zum Logout; echte 401/403 weiterhin schon. Eine verspätete Antwort darf eine geänderte Sitzung nicht überschreiben. API-Fehler enthalten HTTP-Status. Die genaue Ursache der vom Nutzer gemeldeten sonstigen Website-Störung ist nicht bekannt. 18 simulierte API-Tests, bestehender Inline-Browser-Smoke-Test und Inline-Monitor-Test erfolgreich. Echte Popup-Navigation wurde in der Testumgebung blockiert; `tests/monitor-smoke.py` ist für einen normalen Browser zur Prüfung des vollständigen Popup-Ablaufs enthalten. Noch nicht live auf Vercel installiert oder mit der tatsächlichen Datenbank end-to-end getestet. 
+
+## Installation
+ZIP entpacken und in das bestehende Repository übernehmen (insbesondere `public/`, `api/`). Erst geschützte Vorschau testen, danach veröffentlichen. Keine SQL-Datei erneut ausführen. 
+
+---
+
+# AKTUELLE VERSION: Betriebsupdate V4
+
+**Installation, neuer Funktionsumfang und Tests: [README-v4-DE.md](README-v4-DE.md).** Die folgenden Hinweise dokumentieren die vorherige Version und gelten nur, soweit sie nicht durch V4 ersetzt wurden.
+
 ## Änderungsupdate
 Öffentliche Bestell- und Abhol-QR-Codes sowie das Glücksrad entfernt. Abholung weiterhin über die normale Bestellverwaltung. QR-Code ausschließlich bei optionaler 2FA-Einrichtung. Keine Datenbankmigration nötig. Die alte Datei `public/qr.png` im GitHub-Repository löschen.
 
